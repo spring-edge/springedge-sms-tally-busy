@@ -1,0 +1,34 @@
+Spring Edge SMS connector for Tally and BUSY - install on the Windows PC that runs Tally or BUSY
+=============================================================================================
+You need
+  - Node.js LTS (18 or newer) from https://nodejs.org
+  - Your Spring Edge API key and sender ID (Spring Edge links your DLT entity, headers and templates to your account; message text must match an approved template)
+  - TallyPrime with its HTTP/XML port on (port 9000), OR BUSY exporting vouchers (and outstanding bills) to CSV in a fixed folder
+
+Steps
+  1. Unzip this folder to C:\SpringEdgeSMS so that C:\SpringEdgeSMS\src\cli.js exists.
+  2. Copy config.sample.json to config.json (same folder). Open it in Notepad and fill in
+     apiKey, sender, source ("tally" or "busy"), your templates and the tally / busy section. Use \\ in paths.
+     Leave "dryRun": true for now.
+  3. Send one test SMS to your own phone (set "dryRun": false first, or it only prints):
+       node C:\SpringEdgeSMS\src\cli.js test --config C:\SpringEdgeSMS\config.json --to 9876543210
+     Check credits:
+       node C:\SpringEdgeSMS\src\cli.js balance --config C:\SpringEdgeSMS\config.json
+     Check your message texts against the approved templates of your sender:
+       node C:\SpringEdgeSMS\src\cli.js check --config C:\SpringEdgeSMS\config.json
+  4. See what a pass would send, without sending:
+       node C:\SpringEdgeSMS\src\cli.js run --dry-run --config C:\SpringEdgeSMS\config.json
+     The first real run only records existing vouchers (baseline) and sends nothing.
+  5. Run it every 15 minutes, also after a restart. In a Command Prompt opened with "Run as administrator":
+       schtasks /Create /TN "SpringEdge SMS Connector" /SC MINUTE /MO 15 /RU SYSTEM /RL HIGHEST /TR "\"C:\Program Files\nodejs\node.exe\" C:\SpringEdgeSMS\src\cli.js run --config C:\SpringEdgeSMS\config.json"
+       schtasks /Run /TN "SpringEdge SMS Connector"
+  6. connector.log (next to config.json) records counts and errors only, never customer names or numbers.
+  7. Optional, WhatsApp: fill "whatsapp" (phoneNumberId, wabaId from the Spring Edge panel) and add "channel" and "whatsapp"
+     to an event (README, section WhatsApp). Check the setup (sends nothing):
+       node C:\SpringEdgeSMS\src\cli.js whatsapp --config C:\SpringEdgeSMS\config.json
+
+To remove it
+       schtasks /Delete /TN "SpringEdge SMS Connector" /F
+  then delete C:\SpringEdgeSMS.
+
+Sending from BUSY's SMS button with no install: see BUSY-DIRECT.md.

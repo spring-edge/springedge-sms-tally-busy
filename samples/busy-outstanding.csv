@@ -1,0 +1,11 @@
+Acme Traders - Bills Receivable
+As on 18-11-2026
+Ref No,Date,Party Name,Due Date,Bill Amount,Pending Amount
+INV-101,01-10-2026,Sharma & Sons,15-11-2026,"1,25,000.00","1,25,000.00 Dr"
+INV-107,20-10-2026,Sharma & Sons,19-11-2026,"40,000.00","15,500.50 Dr"
+INV-102,05-10-2026,"Verma Traders, Pune",10-11-2026,"8,200.00","8,200.00 Dr"
+INV-110,30-10-2026,Gupta Stores,25-Nov-2026,"3,000.00","3,000.00 Dr"
+INV-111,02-11-2026,No Mobile Co,25-11-2026,"1,000.00","1,000.00 Dr"
+INV-090,01-09-2026,Paid Up Ltd,01-10-2026,"5,000.00","0.00 Dr"
+INV-112,03-11-2026,Bad Date Co,soon,"900.00","900.00 Dr"
+,,Grand Total,,"1,82,200.00","1,53,700.50 Dr"

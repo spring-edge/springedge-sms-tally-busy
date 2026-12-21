@@ -1,0 +1,10 @@
+Acme Traders - Day Book
+From 01-11-2026 to 18-11-2026
+Date,Vch Type,Vch No,Party Name,Amount,Mobile,PDF File
+16-11-2026,Sales,INV-201,Sharma & Sons,"14,500.00 Dr",9876543210,INV-201.pdf
+16-11-2026,Receipt,RCT-31,"Verma Traders, Pune","8,200.00 Cr","+91-98111-22233 / 09822233344",
+17-11-2026,Sale Order,SO-77,Gupta Stores,"3,000.00 Dr",9000000001,SO-77.pdf
+17-11-2026,Journal,JV-5,Paid Up Ltd,100.00,9000000002,
+17-11-2026,Sales,INV-202,No Mobile Co,"1,000.00 Dr",,INV-202.pdf
+soon,Sales,INV-203,Bad Date Co,"900.00 Dr",9000000003,INV-203.pdf
+,,Grand Total,,"27,700.00",,

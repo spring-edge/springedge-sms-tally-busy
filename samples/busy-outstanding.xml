@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OutstandingBills>
+  <Bill>
+    <RefNo>INV-101</RefNo>
+    <PartyName>Sharma &amp; Sons</PartyName>
+    <Mobile>9876543210</Mobile>
+    <DueDate>15-11-2026</DueDate>
+    <BillAmount>125000.00</BillAmount>
+    <Pending>125000.00</Pending>
+  </Bill>
+  <Bill RefNo="INV-102" PartyName="Verma Traders">
+    <Mobile>9811122233</Mobile>
+    <DueDate>10-11-2026</DueDate>
+    <BillAmount>8200.00</BillAmount>
+    <Pending>8200.00</Pending>
+  </Bill>
+</OutstandingBills>

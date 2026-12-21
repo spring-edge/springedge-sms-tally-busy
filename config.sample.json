@@ -1,0 +1,92 @@
+{
+  "_serviceUrl": "Optional. The API address is fixed (https://web.springedge.com/api/); set serviceUrl only to override it.",
+  "apiKey": "PASTE-YOUR-SPRING-EDGE-API-KEY",
+  "sender": "SEDEMO",
+  "_templatesHelp": "Text must match your DLT-approved template exactly; only the variable parts may change.",
+  "company": "Sharma Traders",
+  "source": "tally",
+  "dryRun": true,
+  "intervalMinutes": 15,
+  "maxSendsPerRun": 50,
+  "sendExistingOnFirstRun": false,
+  "ledgerFile": "sent-ledger.json",
+  "logFile": "connector.log",
+  "_whatsappHelp": "Optional. WhatsApp is off until a template has \"channel\": \"whatsapp\", \"whatsapp-then-sms\" or \"both\" (see README, WhatsApp). IDs are in the Spring Edge panel: WhatsApp > Connections.",
+  "whatsapp": {
+    "phoneNumberId": "",
+    "wabaId": "",
+    "fallbackCheckHours": 24
+  },
+  "_whatsappExample": "To send the invoice on WhatsApp with SMS as fallback, add to \"invoice\": \"channel\": \"whatsapp-then-sms\", \"whatsapp\": { \"template\": \"your_template|en\", \"body\": [\"{party}\", \"{voucher_no}\", \"{amount}\"] }",
+  "templates": {
+    "invoice": {
+      "text": "Dear {party}, invoice {voucher_no} dated {date} for Rs {amount} has been raised. - {company}"
+    },
+    "receipt": {
+      "text": "Dear {party}, we received Rs {amount} on {date} against {voucher_no}. Thank you. - {company}"
+    },
+    "reminder": {
+      "text": "Dear {party}, Rs {due_amount} against bill {bill_no} is due on {due_date}. Please pay at the earliest. - {company}"
+    }
+  },
+  "reminders": {
+    "enabled": false,
+    "daysBeforeDue": [
+      3
+    ],
+    "daysAfterDue": [
+      1,
+      7,
+      15
+    ],
+    "maxOverdueDays": 90
+  },
+  "tally": {
+    "url": "http://localhost:9000",
+    "company": "Sharma Traders Pvt Ltd",
+    "mobileFields": [
+      "LEDGERMOBILE",
+      "LEDGERPHONE"
+    ],
+    "voucherTypes": {
+      "sales": "invoice",
+      "receipt": "receipt"
+    },
+    "lookbackDays": 7,
+    "dateOrder": "dmy",
+    "defaultCreditDays": 30,
+    "amountField": "AMOUNT"
+  },
+  "busy": {
+    "dateOrder": "dmy",
+    "defaultCreditDays": 30,
+    "partyFile": "C:\\BusyExports\\parties.csv",
+    "partyColumns": {
+      "party": "Party Name",
+      "mobile": "Mobile"
+    },
+    "vouchers": {
+      "exportFile": "C:\\BusyExports\\vouchers.xlsx",
+      "voucherType": "sale",
+      "voucherTypes": {
+        "sale": "invoice"
+      },
+      "columns": {
+        "vchNo": "Vch/Bill No",
+        "date": "Date",
+        "party": "Account",
+        "amount": "Total Amount"
+      }
+    },
+    "bills": {
+      "exportFile": "C:\\BusyExports\\outstanding.xlsx",
+      "columns": {
+        "billNo": "Bill No.",
+        "party": "Account",
+        "billDate": "Date",
+        "amount": "Bill Amt.",
+        "balance": "Pending Amt."
+      }
+    }
+  }
+}

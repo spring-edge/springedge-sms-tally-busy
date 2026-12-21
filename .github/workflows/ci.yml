@@ -1,0 +1,37 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['18', '20', '22', '24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: All tests (stand-ins for SpringEdge, Tally and BUSY; nothing is sent)
+        if: matrix.node == '22' || matrix.node == '24'
+        run: npm test
+      - name: Connector tests (packing needs Node 22+)
+        if: matrix.node == '18' || matrix.node == '20'
+        run: node --test test/run.test.js test/send.test.js test/sources.test.js test/whatsapp.test.js
+      - name: Build the zip twice and compare (reproducible)
+        if: matrix.node == '22'
+        run: |
+          node scripts/pack.mjs dist/a.zip
+          node scripts/pack.mjs dist/b.zip
+          cmp dist/a.zip dist/b.zip
+          unzip -l dist/a.zip

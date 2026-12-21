@@ -1,0 +1,22 @@
+<!-- Hand-written from Tally's public developer docs. LEDGERMOBILE / LEDGERPHONE names are To verify on a Tally trial. -->
+<ENVELOPE>
+ <BODY>
+  <DATA>
+   <COLLECTION>
+    <LEDGER NAME="Sharma &amp; Sons" RESERVEDNAME="">
+     <LANGUAGENAME.LIST><NAME.LIST TYPE="String"><NAME>Sharma &amp; Sons</NAME></NAME.LIST></LANGUAGENAME.LIST>
+     <LEDGERMOBILE>+91 98765 43210</LEDGERMOBILE>
+     <LEDGERPHONE>022-2345678</LEDGERPHONE>
+    </LEDGER>
+    <LEDGER NAME="Verma Traders">
+     <LEDGERMOBILE></LEDGERMOBILE>
+     <LEDGERPHONE>9811122233</LEDGERPHONE>
+    </LEDGER>
+    <LEDGER NAME="Gupta Stores">
+     <LEDGERMOBILE>9000000001</LEDGERMOBILE>
+    </LEDGER>
+    <LEDGER NAME="Cash"></LEDGER>
+   </COLLECTION>
+  </DATA>
+ </BODY>
+</ENVELOPE>
