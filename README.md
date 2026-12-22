@@ -1,10 +1,12 @@
-# SpringEdge SMS and WhatsApp for Tally and BUSY
+# SpringEdge Messaging for Tally and BUSY
 
-[![Tests](https://github.com/spring-edge/springedge-sms-tally-busy/actions/workflows/ci.yml/badge.svg)](https://github.com/spring-edge/springedge-sms-tally-busy/actions/workflows/ci.yml)
-[![Latest release](https://img.shields.io/github/v/release/spring-edge/springedge-sms-tally-busy)](https://github.com/spring-edge/springedge-sms-tally-busy/releases/latest)
+[![Tests](https://github.com/spring-edge/springedge-tally-busy/actions/workflows/ci.yml/badge.svg)](https://github.com/spring-edge/springedge-tally-busy/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/spring-edge/springedge-tally-busy)](https://github.com/spring-edge/springedge-tally-busy/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A small Node.js program for the Windows PC that runs **TallyPrime** or **BUSY**. It sends [SpringEdge](https://www.springedge.com) SMS (and, if you turn it on, WhatsApp) for new sales invoices and receipts, and payment reminders for outstanding bills, and remembers what it sent so a voucher is never messaged twice.
+**SMS and WhatsApp messaging for TallyPrime and BUSY**, through your [SpringEdge](https://www.springedge.com) account.
+
+A small Node.js program for the Windows PC that runs **TallyPrime** or **BUSY**. It sends SMS (and, if you turn it on, WhatsApp) for new sales invoices and receipts, and payment reminders for outstanding bills, and remembers what it sent so a voucher is never messaged twice.
 
 - No dependencies: Node 18 or newer, built-in `fetch`. No bridge server: it talks to the SpringEdge API directly.
 - Read-only on Tally and BUSY.
@@ -46,7 +48,7 @@ and a mismatch is logged as a warning (`checkTemplates: false` turns it off); it
 
 ## Install on Windows
 1. Install Node.js LTS from https://nodejs.org.
-2. Download `springedge-sms-connector-<version>.zip` from the [latest release](https://github.com/spring-edge/springedge-sms-tally-busy/releases/latest) and unzip it to `C:\SpringEdgeSMS` (so `C:\SpringEdgeSMS\src\cli.js` exists).
+2. Download `springedge-sms-connector-<version>.zip` from the [latest release](https://github.com/spring-edge/springedge-tally-busy/releases/latest) and unzip it to `C:\SpringEdgeSMS` (so `C:\SpringEdgeSMS\src\cli.js` exists).
 3. Copy `config.sample.json` to `config.json` and edit it (below). Use `\\` in paths.
 4. `node C:\SpringEdgeSMS\src\cli.js test --config C:\SpringEdgeSMS\config.json --to <your mobile>` (with `"dryRun": false`), then `run --dry-run`.
 5. Schedule it (admin Command Prompt):
@@ -192,7 +194,7 @@ The zip is an allow-list (`src/` with the WhatsApp library, `README.md`, `BUSY-D
 ## Support
 
 - Email: [contact@springedge.com](mailto:contact@springedge.com)
-- Bugs and feature requests: [GitHub issues](https://github.com/spring-edge/springedge-sms-tally-busy/issues)
+- Bugs and feature requests: [GitHub issues](https://github.com/spring-edge/springedge-tally-busy/issues)
 - Security issues: see [SECURITY.md](SECURITY.md)
 
 ## License
