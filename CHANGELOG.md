@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1 (2026-12-23)
+
+- **BUSY receipts:** `busy.vouchers` takes a list of exports, so the Receipt Register (Display > Account Books > Account Registers > Receipt Register)
+  is read next to the Sales Register; `config.sample.json` has both. An old config with one export works as before.
+- **BUSY lookback:** only vouchers dated in the last `busy.lookbackDays` (default 7) are read, like Tally. Before, a long export (a whole year) could
+  bring back vouchers the sent-ledger had already forgotten (it keeps 120 days) and message them again.
+- **Per-event baseline:** an event switched on later (e.g. a `receipt` template added to a running connector) records the vouchers already there and
+  sends only new ones. A ledger from 0.2.0 counts its configured events as already done, so upgrading holds nothing back.
+
 ## 0.2.0 (2026-12-20)
 
 - **WhatsApp (optional, off by default):** per event `channel` = `sms` (default; an old config.json sends exactly the same SMS), `whatsapp`, `whatsapp-then-sms` or `both`.

@@ -65,19 +65,32 @@
       "party": "Party Name",
       "mobile": "Mobile"
     },
-    "vouchers": {
-      "exportFile": "C:\\BusyExports\\vouchers.xlsx",
-      "voucherType": "sale",
-      "voucherTypes": {
-        "sale": "invoice"
+    "lookbackDays": 7,
+    "vouchers": [
+      {
+        "exportFile": "C:\\BusyExports\\vouchers.xlsx",
+        "voucherType": "sale",
+        "voucherTypes": {
+          "sale": "invoice"
+        },
+        "columns": {
+          "vchNo": "Vch/Bill No",
+          "date": "Date",
+          "party": "Account",
+          "amount": "Total Amount"
+        }
       },
-      "columns": {
-        "vchNo": "Vch/Bill No",
-        "date": "Date",
-        "party": "Account",
-        "amount": "Total Amount"
+      {
+        "exportFile": "C:\\BusyExports\\receipts.xlsx",
+        "voucherType": "receipt",
+        "columns": {
+          "vchNo": "Vch/Bill No",
+          "date": "Date",
+          "party": "Account",
+          "amount": "Amount"
+        }
       }
-    },
+    ],
     "bills": {
       "exportFile": "C:\\BusyExports\\outstanding.xlsx",
       "columns": {

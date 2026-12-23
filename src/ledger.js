@@ -9,12 +9,16 @@ export class Ledger {
   constructor(file) {
     this.file = file;
     this.entries = {};
+    // Event kinds (invoice, receipt) whose existing vouchers were baselined: a kind switched on later starts with a
+    // baseline of its own, so adding a receipt template never messages old receipts. null = older ledger without it.
+    this.kinds = {};
     this.fresh = !existsSync(file);
     if (!this.fresh) {
       let j;
       try { j = JSON.parse(readFileSync(file, "utf8")); } catch (e) { throw new Error(`sent-ledger ${file} is damaged (${e.message}); fix or delete it (deleting makes the next run a new baseline)`); }
       if (!j || typeof j.entries !== "object") throw new Error(`sent-ledger ${file} is damaged (no "entries"); fix or delete it`);
       this.entries = j.entries;
+      this.kinds = j.kinds && typeof j.kinds === "object" ? j.kinds : null;
     }
   }
   has(id) { return id in this.entries; }
@@ -29,7 +33,7 @@ export class Ledger {
   }
   save() {
     const tmp = `${this.file}.tmp`;
-    writeFileSync(tmp, JSON.stringify({ version: 1, entries: this.entries }, null, 1));
+    writeFileSync(tmp, JSON.stringify({ version: 1, kinds: this.kinds ?? {}, entries: this.entries }, null, 1));
     renameSync(tmp, this.file);
   }
   /** Drop entries older than 120 days (their vouchers have left every export window). */

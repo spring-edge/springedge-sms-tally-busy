@@ -59,14 +59,17 @@ function readRows(sec, requiredCols) {
 }
 
 /** BUSY export folder (csv, flat xml or .xlsx), re-exported over a fixed file name. */
-export function readBusy(cfg, { wantBills = false } = {}) {
+export function readBusy(cfg, { wantBills = false, now = new Date() } = {}) {
   const b = cfg.busy, notes = [], mobiles = partyMobiles(b);
-  const vouchers = [];
-  if (b.vouchers) {
-    const v = b.vouchers, col = Object.fromEntries(Object.entries(v.columns).map(([k, x]) => [k, String(x).trim().toLowerCase()]));
+  // Like Tally: only vouchers of the last lookbackDays are read, so a long export (a whole year) never brings back
+  // vouchers the sent-ledger has already forgotten (it keeps 120 days).
+  const from = new Date(now.getTime() - b.lookbackDays * 864e5).toISOString().slice(0, 10);
+  const vouchers = [], seen = new Set();
+  let skipped = 0;
+  // One section per export (e.g. Sales Register and Receipt Register); ids are shared so a row in two exports is sent once.
+  for (const v of b.vouchers ?? []) {
+    const col = Object.fromEntries(Object.entries(v.columns).map(([k, x]) => [k, String(x).trim().toLowerCase()]));
     const types = typeMap(v.voucherTypes);
-    const seen = new Set();
-    let skipped = 0;
     // BUSY Magic's Sales Register has no voucher-type column ("Type" is the sale type): then every row is "voucherType".
     for (const r of readRows(v, [col.voucherType ? "voucherType" : "vchNo", "vchNo"])) {
       const type = (col.voucherType ? r[col.voucherType] ?? "" : v.voucherType ?? "").toLowerCase(), vchNo = r[col.vchNo] ?? "", party = r[col.party] ?? "";
@@ -74,13 +77,14 @@ export function readBusy(cfg, { wantBills = false } = {}) {
       if (!type || !vchNo || !party || !kind) continue;
       const amount = parseAmount(r[col.amount]), date = parseDate(r[col.date], b.dateOrder);
       if (amount === null || !date) { skipped++; continue; }
+      if (date < from) continue;
       const id = `busy|${type}|${vchNo}|${date}`;
       if (seen.has(id)) continue;
       seen.add(id);
       vouchers.push({ kind, id, vchNo, party, amount: Math.abs(amount), date, mobile: (col.mobile ? r[col.mobile] : "") || mobiles.get(party.toLowerCase()) || "" });
     }
-    if (skipped) notes.push(`${skipped} voucher row(s) skipped (unreadable date or amount); check "columns" and "dateOrder"`);
   }
+  if (skipped) notes.push(`${skipped} voucher row(s) skipped (unreadable date or amount); check "columns" and "dateOrder"`);
   let bills = [];
   if (wantBills) {
     if (!b.bills) throw new Error('reminders need "busy.bills" (outstanding export) in config');

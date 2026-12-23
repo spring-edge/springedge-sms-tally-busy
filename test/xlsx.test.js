@@ -8,7 +8,7 @@ import { buildZip } from "../scripts/pack.mjs";
 import { parseDate } from "../src/normalize.js";
 import { readBusy } from "../src/sources.js";
 import { xlsxRows } from "../src/xlsx.js";
-import { workspace } from "./helpers.js";
+import { NOW, workspace } from "./helpers.js";
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
@@ -60,7 +60,7 @@ test("busy source: BUSY Magic Sales Register with a fixed voucher type", () => {
   // Arrange
   const { cfg } = givenBusyMagic();
   // Act
-  const { vouchers } = readBusy(cfg);
+  const { vouchers } = readBusy(cfg, { now: NOW });
   // Assert
   assert.deepEqual(vouchers.map((v) => [v.kind, v.vchNo, v.amount, v.date, v.mobile]), [["invoice", "1/2026-27", 100, "2026-11-20", "9876543210"]]);
 });
@@ -69,7 +69,7 @@ test("busy source: BUSY Magic Bills Receivable has no due date, so due = bill da
   // Arrange
   const { cfg } = givenBusyMagic();
   // Act
-  const { bills } = readBusy(cfg, { wantBills: true });
+  const { bills } = readBusy(cfg, { wantBills: true, now: NOW });
   // Assert
   assert.deepEqual(bills.map((b) => [b.billNo, b.party, b.balance, b.dueDate]), [["1/2026-27", "Acme Tester", 100, "2026-12-05"]]);
 });

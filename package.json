@@ -1,6 +1,6 @@
 {
   "name": "springedge-sms-connector",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Windows connector: sends Spring Edge SMS and WhatsApp for new vouchers and payment reminders from TallyPrime or BUSY",
   "type": "module",

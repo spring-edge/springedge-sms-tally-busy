@@ -27,7 +27,7 @@ test("tally source: unreachable Tally gives a plain-English error", async () => 
 
 test("busy source: vouchers csv with mobile column and party fallback; bills csv", () => {
   const { cfg } = workspace(busyCfg);
-  const { vouchers, bills, notes } = readBusy(cfg, { wantBills: true });
+  const { vouchers, bills, notes } = readBusy(cfg, { wantBills: true, now: NOW });
   assert.deepEqual(vouchers.map((v) => [v.kind, v.vchNo, v.amount, v.date]), [["invoice", "INV-201", 14500, "2026-11-16"], ["receipt", "RCT-31", 8200, "2026-11-16"], ["invoice", "INV-202", 1000, "2026-11-17"]]);
   assert.equal(vouchers[2].mobile, ""); // no mobile in row, party not in party file
   assert.match(notes.join(), /1 voucher row\(s\) skipped/);
@@ -39,7 +39,7 @@ test("busy source: vouchers csv with mobile column and party fallback; bills csv
 test("busy source: xml export", () => {
   const { cfg } = workspace({ source: "busy", busy: { vouchers: { exportFile: "busy-vouchers.csv", columns: { voucherType: "Vch Type", vchNo: "Vch No", date: "Date", party: "Party Name", amount: "Amount", mobile: "Mobile" } },
     bills: { exportFile: "busy-outstanding.xml", format: "xml", xmlRowTag: "Bill", columns: { billNo: "RefNo", party: "PartyName", dueDate: "DueDate", amount: "BillAmount", balance: "Pending", mobile: "Mobile" } } } });
-  const { bills } = readBusy(cfg, { wantBills: true });
+  const { bills } = readBusy(cfg, { wantBills: true, now: NOW });
   assert.deepEqual(bills.map((b) => [b.billNo, b.party, b.balance]), [["INV-101", "Sharma & Sons", 125000], ["INV-102", "Verma Traders", 8200]]);
 });
 

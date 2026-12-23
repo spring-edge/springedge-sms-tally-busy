@@ -19,7 +19,7 @@ A small Node.js program for the Windows PC that runs **TallyPrime** or **BUSY**.
 | Event | Source | Template key |
 |---|---|---|
 | New sales invoice | Tally Sales voucher / BUSY Sales row | `invoice` |
-| New receipt | Tally Receipt voucher / BUSY Receipt row | `receipt` |
+| New receipt | Tally Receipt voucher / BUSY Receipt Register (second export, see BUSY setup) | `receipt` |
 | Outstanding reminder | Tally Bills Receivable / BUSY outstanding export | `reminder` |
 
 Template text uses placeholders: `{party}` `{voucher_no}` `{amount}` `{date}` `{due_amount}` `{due_date}` `{bill_no}` `{days_overdue}` `{company}`.
@@ -69,7 +69,7 @@ Tally must be open on that PC when a pass runs; if it is closed the pass logs `c
 | `dryRun` | `true` prints instead of sending. Default `false`. |
 | `templates` | `{ "invoice": { "text": "..." }, "receipt": {...}, "reminder": {...} }`. An event with no template is not sent. Text must match your DLT-approved template exactly; only the variable parts may change. |
 | `reminders` | `enabled` (default false), `daysBeforeDue` (e.g. `[3]`), `daysAfterDue` (default `[1,7,15]`), `maxOverdueDays` (default 90). |
-| `sendExistingOnFirstRun` | Default `false`. The first run only records what exists (baseline) so history is never blasted. |
+| `sendExistingOnFirstRun` | Default `false`. The first run only records what exists (baseline) so history is never blasted. The same happens for an event added later: when you add a `receipt` template to a running connector, the receipts already in Tally or BUSY are recorded and only new ones are sent. |
 | `maxSendsPerRun` | Default 50; the rest wait for the next pass. |
 | `intervalMinutes`, `retries` | `watch` period (15) and how many times one SMS is resent after HTTP 429 (3). Network errors and 5xx are never resent. |
 | `checkTemplates` | Default `true`: compare templates with the approved ones before each run and log a warning on a mismatch. |
@@ -82,6 +82,8 @@ Tally must be open on that PC when a pass runs; if it is closed the pass logs `c
   A network error, timeout or 5xx means the SMS may have been accepted: it is recorded `unconfirmed`, the pass stops, and it is **never resent** (check the Spring Edge
   panel; delete its ledger entry to send it again). Vouchers not yet attempted are sent on the next pass.
   A damaged ledger stops the run; deleting it makes the next run a new baseline.
+- The ledger also remembers which events (`invoice`, `receipt`) have had their baseline. An event switched on later gets its own baseline on its first pass
+  (the log says `"receipt" is new in config.json`), so old vouchers of that kind are never messaged. A ledger from 0.2.0 counts its configured events as already done.
 - A voucher with no valid mobile is skipped but not recorded, so adding a number in Tally or BUSY lets it go on a later pass. The first valid number of a
   field such as `98765 43210 / 98111 22233` is used (one SMS per voucher).
 - **Reminders** go one per bill per stage. Offsets are relative to the due date. Only the latest stage already reached is sent, once, so a connector that was off for a
@@ -151,15 +153,21 @@ Cancelled and optional vouchers are ignored. A voucher is identified by its Tall
 ## BUSY setup
 Verified on BUSY Magic 1.7 (3 Dec 2026). BUSY Magic exports reports to **Excel only**; the connector reads `.xlsx` directly (no Excel
 needed on the PC). CSV and flat XML exports (classic BUSY 21) still work; set `format` or use a `.csv` / `.xml` file name.
-1. In BUSY Magic use **Export to Excel** on these two reports and save over the same file each time:
-   | Report | Save as | Header row |
-   |---|---|---|
-   | Reports > Outstanding > Bills Receivable | `C:\BusyExports\outstanding.xlsx` | `Account, Date, Type, Bill No., Bill Amt., Pending Amt., Days` |
-   | Reports > Account Books > Sales Register | `C:\BusyExports\vouchers.xlsx` | `Date, Vch/Bill No, Account, Type, Total Amount, ...` |
-2. Neither report has the mobile number: list each party's name and mobile in `C:\BusyExports\parties.csv` (`busy.partyFile`).
+1. In BUSY Magic use **Export to Excel** on these reports and save over the same file each time:
+   | Report | Save as | Header row | For |
+   |---|---|---|---|
+   | Reports > Outstanding > Bills Receivable | `C:\BusyExports\outstanding.xlsx` | `Account, Date, Type, Bill No., Bill Amt., Pending Amt., Days` | reminders |
+   | Reports > Account Books > Sales Register | `C:\BusyExports\vouchers.xlsx` | `Date, Vch/Bill No, Account, Type, Total Amount, ...` | invoices |
+   | Display > Account Books > Account Registers > Receipt Register | `C:\BusyExports\receipts.xlsx` | check the header cells of your export (see below) | receipts |
+2. None of these reports has the mobile number: list each party's name and mobile in `C:\BusyExports\parties.csv` (`busy.partyFile`).
 3. In config.json set `"source": "busy"` and the `busy` section as in `config.sample.json`:
    - Bills Receivable has no due date, so `columns.billDate` + `busy.defaultCreditDays` (default 30) give it.
-   - The Sales Register's `Type` is the sale type (e.g. Central-Exempt), so `vouchers.voucherType` is fixed to `"sale"`.
+   - `busy.vouchers` is one export or a **list** of exports: the sample has the Sales Register (fixed `voucherType` `"sale"`, because its `Type` column is
+     the sale type, e.g. Central-Exempt) and the Receipt Register (fixed `voucherType` `"receipt"`). Leave the receipt entry out if you do not message receipts.
+   - The Receipt Register's header cells were not seen on a real BUSY yet: open your export and put its column names for voucher number, date, account
+     and amount into that entry's `columns` (the sample uses `Vch/Bill No`, `Date`, `Account`, `Amount`). A wrong name stops the run with the missing column named.
+   - A Day Book export (all vouchers, with a voucher type column) also works as one entry: set `columns.voucherType` to its type column.
+   - `busy.lookbackDays` (default 7): only vouchers dated in the last N days are read, so an export covering the whole year is fine.
    - Other layouts: `columns` names your header cells (case ignored; title lines above the header are skipped), `dueDate` or `billDate`,
      and either `columns.voucherType` or a fixed `voucherType`.
 4. A BUSY voucher is identified by type + number + date.
@@ -168,7 +176,7 @@ needed on the PC). CSV and flat XML exports (classic BUSY 21) still work; set `f
 
 - Indian mobile numbers only; one SMS per voucher (the first valid number of the field).
 - **Tally:** tested on TallyPrime 7.0 with one company loaded. Large companies, several loaded companies and UTF-16 replies are not tested.
-- **BUSY:** BUSY Magic 1.7 Excel exports are tested; classic BUSY 21 CSV/XML exports follow public documentation and are not tested on a real install. Export on a timer from BUSY is not tested: refresh the export files before each pass.
+- **BUSY:** BUSY Magic 1.7 Sales Register and Bills Receivable exports are tested; the Receipt Register export's column names are not seen yet; classic BUSY 21 CSV/XML exports follow public documentation and are not tested on a real install. Export on a timer from BUSY is not tested: refresh the export files before each pass.
 - **Windows scheduling:** the `schtasks` commands above are standard but have not been run on a customer PC.
 - **WhatsApp:** Tally and BUSY have no invoice PDF to send, so templates use text values (a document header needs a public `https://` link).
 

@@ -100,6 +100,7 @@ export function workspace(over = {}, { sendOnly = false } = {}) {
 export const busyCfg = {
   source: "busy",
   busy: {
+    lookbackDays: 30, // the sample vouchers are 10-11 days before NOW
     partyFile: "busy-parties.csv",
     vouchers: { exportFile: "busy-vouchers.csv", columns: { voucherType: "Vch Type", vchNo: "Vch No", date: "Date", party: "Party Name", amount: "Amount", mobile: "Mobile" } },
     bills: { exportFile: "busy-outstanding.csv", columns: { billNo: "Ref No", party: "Party Name", dueDate: "Due Date", amount: "Bill Amount", balance: "Pending Amount" } },

@@ -71,6 +71,12 @@ export async function runOnce(cfg, { log = () => {}, print = console.log, fetchI
 
   const ledger = new Ledger(cfg.ledgerFile);
   const baseline = ledger.fresh && !cfg.sendExistingOnFirstRun;
+  // Voucher events with a template this run. A ledger written before per-kind baselines counts them as done already
+  // (they were running), so upgrading never holds back a real new voucher.
+  const voucherKinds = ["invoice", "receipt"].filter((k) => cfg.templates[k]);
+  if (ledger.kinds === null) ledger.kinds = Object.fromEntries(voucherKinds.map((k) => [k, now.toISOString()]));
+  const newKind = (k) => !baseline && !cfg.sendExistingOnFirstRun && !(k in ledger.kinds);
+  for (const k of voucherKinds.filter(newKind)) log(`"${k}" is new in config.json: its vouchers already in the source are recorded, not sent; new ones are sent from the next pass`);
   if (ledger.fresh && !cfg.dryRun) ledger.save();
   ledger.prune(now);
 
@@ -84,7 +90,7 @@ export async function runOnce(cfg, { log = () => {}, print = console.log, fetchI
     if (e.status === "partial") return items.push({ id, ev, key, tpl, baseline: false, smsOnly: true });
     if (e.watch && e.wa?.messageId && now - Date.parse(e.at) <= watchMs) items.push({ id, ev, key, tpl, baseline: false, watch: e });
   };
-  for (const v of vouchers) consider(v.id, v, v.kind, baseline);
+  for (const v of vouchers) consider(v.id, v, v.kind, baseline || newKind(v.kind));
   if (rem.enabled && cfg.templates.reminder) {
     for (const b of bills) {
       const d = dueReminder(b, rem, now);
@@ -216,6 +222,11 @@ export async function runOnce(cfg, { log = () => {}, print = console.log, fetchI
     if (WA_ACCOUNT_CODES.has(w.code)) throw new Error(`WhatsApp refused the account (${w.detail}); stopped, fix this and run again`);
     ledger.record(it.id, "rejected", now, { channel, wa: { detail: w.detail } });
     sum.rejected++;
+  }
+  // Every voucher of each configured kind has now been sent or baselined: later ones are new.
+  if (!cfg.dryRun) {
+    for (const k of voucherKinds) if (!(k in ledger.kinds)) ledger.kinds[k] = now.toISOString();
+    ledger.save();
   }
   log(`run: sent ${sum.sent}, whatsapp ${sum.whatsapp}, sms fallback ${sum.fallback}, rejected ${sum.rejected}, baseline ${sum.baseline}, no mobile ${sum.noMobile}, no template ${sum.noTemplate}, deferred ${sum.deferred}${cfg.dryRun ? `, dry-run ${sum.dryRun}` : ""}`);
   return sum;

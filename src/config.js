@@ -55,15 +55,23 @@ export function loadConfig(file, env = process.env, { sendOnly = false } = {}) {
       if (!b) p.push('"busy" section is required for source "busy"');
       else {
         if (!b.vouchers && !(reminders.enabled && b.bills)) p.push('"busy.vouchers" is required (and "busy.bills" for reminders)');
-        for (const [name, cols] of [["vouchers", BUSY_VOUCHER_COLS], ["bills", BUSY_BILL_COLS]]) {
-          const s = b[name];
+        if (b.lookbackDays !== undefined && (!Number.isInteger(b.lookbackDays) || b.lookbackDays < 1 || b.lookbackDays > 90)) p.push('"busy.lookbackDays" must be a whole number from 1 to 90');
+        // "busy.vouchers" is one export or a list of them (e.g. Sales Register + Receipt Register).
+        const voucherList = Array.isArray(b.vouchers) ? b.vouchers : b.vouchers ? [b.vouchers] : [];
+        if (Array.isArray(b.vouchers) && !b.vouchers.length) p.push('"busy.vouchers" is an empty list');
+        const sections = [
+          ...voucherList.map((s, i) => [Array.isArray(b.vouchers) ? `vouchers[${i}]` : "vouchers", BUSY_VOUCHER_COLS, s]),
+          ["bills", BUSY_BILL_COLS, b.bills],
+        ];
+        for (const [name, cols, s] of sections) {
           if (!s) continue;
+          if (typeof s !== "object" || Array.isArray(s)) { p.push(`"busy.${name}" must be an object`); continue; }
           if (!s.exportFile) p.push(`"busy.${name}.exportFile" is required`);
           if (s.format && !["csv", "xml", "xlsx"].includes(s.format)) p.push(`"busy.${name}.format" must be "csv", "xml" or "xlsx"`);
           if (s.format === "xml" && !s.xmlRowTag) p.push(`"busy.${name}.xmlRowTag" is required for xml`);
           for (const c of cols) if (!s.columns?.[c]) p.push(`"busy.${name}.columns.${c}" is required`);
           if (!s.columns?.mobile && !b.partyFile) p.push(`"busy.${name}.columns.mobile" is required unless "busy.partyFile" is set`);
-          if (name === "vouchers" && !s.columns?.voucherType && !s.voucherType) p.push('"busy.vouchers.columns.voucherType" (or a fixed "busy.vouchers.voucherType" such as "sale") is required');
+          if (name.startsWith("vouchers") && !s.columns?.voucherType && !s.voucherType) p.push(`"busy.${name}.columns.voucherType" (or a fixed "busy.${name}.voucherType" such as "sale" or "receipt") is required`);
           if (name === "bills" && !s.columns?.dueDate && !s.columns?.billDate) p.push('"busy.bills.columns.dueDate" (or "busy.bills.columns.billDate", then due = bill date + "busy.defaultCreditDays") is required');
         }
       }
@@ -79,9 +87,10 @@ export function loadConfig(file, env = process.env, { sendOnly = false } = {}) {
     ...cfg, apiKey, templates, reminders, tally,
     whatsapp: wa && typeof wa === "object" ? { fallbackCheckHours: 24, ...wa } : null,
     busy: b && {
-      dateOrder: "dmy", defaultCreditDays: 30, partyColumns: { party: "Party Name", mobile: "Mobile" }, delimiter: ",", ...b,
+      dateOrder: "dmy", defaultCreditDays: 30, lookbackDays: 7, partyColumns: { party: "Party Name", mobile: "Mobile" }, delimiter: ",", ...b,
       partyFile: abs(b.partyFile),
-      vouchers: b.vouchers && { ...busyDefaults, ...b.vouchers, exportFile: abs(b.vouchers.exportFile) },
+      // Always a list after loading: one entry per export file.
+      vouchers: b.vouchers && (Array.isArray(b.vouchers) ? b.vouchers : [b.vouchers]).map((v) => ({ ...busyDefaults, ...v, exportFile: abs(v.exportFile) })),
       bills: b.bills && { ...busyDefaults, ...b.bills, exportFile: abs(b.bills.exportFile) },
     },
     ledgerFile: abs(cfg.ledgerFile ?? "sent-ledger.json"),
