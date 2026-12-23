@@ -8,6 +8,7 @@
   bring back vouchers the sent-ledger had already forgotten (it keeps 120 days) and message them again.
 - **Per-event baseline:** an event switched on later (e.g. a `receipt` template added to a running connector) records the vouchers already there and
   sends only new ones. A ledger from 0.2.0 counts its configured events as already done, so upgrading holds nothing back.
+  Upgrade first and run one pass, then add a new event: added in the same step, it counts as already running (only the last `lookbackDays` are read).
 
 ## 0.2.0 (2026-12-20)
 

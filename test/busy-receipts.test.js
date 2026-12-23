@@ -129,3 +129,27 @@ test("dry run marks nothing: the real first pass is still a baseline", async () 
     assert.equal(s.sent, 0);
   } finally { await se.close(); }
 });
+
+test("receipts switched on, and the pass stops half-way: the old receipts are still baselined and later receipts are sent", async () => {
+  // The first send (the new invoice S-2) is refused with an account error, which stops the pass.
+  const se = await aSpringEdge([[200, JSON.stringify({ error: "Insufficent Funds" })]]);
+  try {
+    const ws = givenTwoExports({ serviceUrl: se.url, templates: { invoice: { text: "Dear {party}, invoice {voucher_no} for Rs {amount}. - {company}" } } });
+    await runOnce(ws.cfg, opts());
+    const c = JSON.parse(readFileSync(ws.file, "utf8"));
+    c.templates.receipt = { text: "Dear {party}, received Rs {amount} on {date} ({voucher_no}). - {company}" };
+    writeFileSync(ws.file, JSON.stringify(c));
+    writeFileSync(path.join(ws.dir, "sales.csv"), SALES + "27-11-2026,S-2,Sharma & Sons,Central-Exempt,400\n");
+    const { loadConfig } = await import("../src/config.js");
+    const cfg = loadConfig(ws.file, {}, {});
+    await assert.rejects(runOnce(cfg, opts()), /Insufficent Funds/);
+    assert.equal(ws.ledger().entries["busy|receipt|R-1|2026-11-26"].status, "baseline");
+    assert.ok("receipt" in ws.ledger().kinds);
+    // Next pass: the invoice is retried and a receipt that arrived meanwhile is sent, not taken for an old one.
+    writeFileSync(path.join(ws.dir, "receipts.csv"), RECEIPTS + "27-11-2026,R-2,\"Verma Traders, Pune\",700\n");
+    const s = await runOnce(cfg, opts());
+    assert.equal(s.baseline, 0);
+    assert.equal(s.sent, 2);
+    assert.deepEqual(se.sends().slice(1).map((r) => /S-2|R-2/.exec(r.form.message)?.[0]).sort(), ["R-2", "S-2"]);
+  } finally { await se.close(); }
+});

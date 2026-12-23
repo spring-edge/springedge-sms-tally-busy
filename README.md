@@ -83,7 +83,8 @@ Tally must be open on that PC when a pass runs; if it is closed the pass logs `c
   panel; delete its ledger entry to send it again). Vouchers not yet attempted are sent on the next pass.
   A damaged ledger stops the run; deleting it makes the next run a new baseline.
 - The ledger also remembers which events (`invoice`, `receipt`) have had their baseline. An event switched on later gets its own baseline on its first pass
-  (the log says `"receipt" is new in config.json`), so old vouchers of that kind are never messaged. A ledger from 0.2.0 counts its configured events as already done.
+  (the log says `"receipt" is new in config.json`), so old vouchers of that kind are never messaged. A ledger from 0.2.0 counts its configured events as already done, so when upgrading from 0.2.0, run one pass
+  on 0.2.1 before adding a new event.
 - A voucher with no valid mobile is skipped but not recorded, so adding a number in Tally or BUSY lets it go on a later pass. The first valid number of a
   field such as `98765 43210 / 98111 22233` is used (one SMS per voucher).
 - **Reminders** go one per bill per stage. Offsets are relative to the due date. Only the latest stage already reached is sent, once, so a connector that was off for a

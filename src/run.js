@@ -122,10 +122,22 @@ export async function runOnce(cfg, { log = () => {}, print = console.log, fetchI
     return r;
   };
 
+  // Baselines first, before anything is sent: then every configured event counts as started, so a pass that stops
+  // half-way (rate limit, network) cannot leave a later, genuinely new voucher to be taken for an old one.
+  for (const it of items) {
+    if (!it.baseline || !it.tpl) continue;
+    if (!cfg.dryRun) ledger.record(it.id, "baseline", now);
+    sum.baseline++;
+  }
+  if (!cfg.dryRun) {
+    for (const k of voucherKinds) if (!(k in ledger.kinds)) ledger.kinds[k] = now.toISOString();
+    ledger.save();
+  }
+
   for (const it of items) {
     if (!it.tpl) { sum.noTemplate++; continue; }
     const channel = channelOf(it.tpl);
-    if (it.baseline) { if (!cfg.dryRun) ledger.record(it.id, "baseline", now); sum.baseline++; continue; }
+    if (it.baseline) continue;
     const mobile = normalisePhones(it.ev.mobile)[0]; // first valid number only: one message per voucher
     if (it.watch) {
       // WhatsApp went out on an earlier pass with "whatsapp-then-sms": if WhatsApp now reports it failed, send the SMS once.
@@ -222,11 +234,6 @@ export async function runOnce(cfg, { log = () => {}, print = console.log, fetchI
     if (WA_ACCOUNT_CODES.has(w.code)) throw new Error(`WhatsApp refused the account (${w.detail}); stopped, fix this and run again`);
     ledger.record(it.id, "rejected", now, { channel, wa: { detail: w.detail } });
     sum.rejected++;
-  }
-  // Every voucher of each configured kind has now been sent or baselined: later ones are new.
-  if (!cfg.dryRun) {
-    for (const k of voucherKinds) if (!(k in ledger.kinds)) ledger.kinds[k] = now.toISOString();
-    ledger.save();
   }
   log(`run: sent ${sum.sent}, whatsapp ${sum.whatsapp}, sms fallback ${sum.fallback}, rejected ${sum.rejected}, baseline ${sum.baseline}, no mobile ${sum.noMobile}, no template ${sum.noTemplate}, deferred ${sum.deferred}${cfg.dryRun ? `, dry-run ${sum.dryRun}` : ""}`);
   return sum;
